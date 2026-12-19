@@ -2,6 +2,9 @@ const express = require('express');
 const cors = require('cors');
 const { getEnvConfig } = require('./config/env');
 const authRoutes = require('./routes/authRoutes');
+const serviceRoutes = require('./routes/serviceRoutes');
+const incidentRoutes = require('./routes/incidentRoutes');
+const userRoutes = require('./routes/userRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 // Creates and configures the Express application without starting the HTTP server.
@@ -29,6 +32,9 @@ function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/services', serviceRoutes);
+  app.use('/api/incidents', incidentRoutes);
+  app.use('/api/users', userRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
