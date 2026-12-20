@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const express = require('express');
 const cors = require('cors');
 const { getEnvConfig } = require('./config/env');
@@ -23,15 +24,48 @@ function createApp() {
   );
   app.use(express.json());
 
-  app.get('/api/health', function healthCheckHandler(req, res) {
+  app.get('/api/health', async function (req, res) {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      throw new Error('Database disconnected');
+    }
+
+    await mongoose.connection.db.admin().command({ ping: 1 });
+
     res.status(200).json({
       success: true,
       data: {
         status: 'ok',
-        service: 'pulsewatch-api'
+        service: 'pulsewatch-api',
+        database: 'connected'
       }
     });
-  });
+  } catch (error) {
+    res.status(503).json({
+      success: false,
+      error: {
+        message: 'Database temporarily unavailable',
+        code: 'DATABASE_UNAVAILABLE'
+      }
+    });
+  }
+});
+
+// Checks database availability before processing API requests.
+// Prevents requests from hanging when MongoDB is disconnected.
+app.use('/api', function (req, res, next) {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      success: false,
+      error: {
+        message: 'Database temporarily unavailable. Please retry.',
+        code: 'DATABASE_UNAVAILABLE'
+      }
+    });
+  }
+
+  next();
+});
 
   app.use('/api/auth', authRoutes);
   app.use('/api/services', serviceRoutes);

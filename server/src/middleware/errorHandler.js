@@ -15,7 +15,22 @@ function errorHandler(err, req, res, next) {
   let message = err.message || 'Something went wrong';
   let details = err.details || null;
 
-  if (err.code === 11000) {
+  if ([
+  'MongoNetworkError',
+  'MongoNetworkTimeoutError',
+  'MongoServerSelectionError',
+  'MongooseServerSelectionError',
+  'MongoNotConnectedError',
+  'MongoTopologyClosedError',
+  'MongoWaitQueueTimeoutError',
+  'MongoPoolClearedError',
+  'PoolClearedError'
+].includes(err.name) || err.code === 'ECONNRESET') {
+  statusCode = 503;
+  code = 'DATABASE_UNAVAILABLE';
+  message = 'Database temporarily unavailable. Please retry.';
+  details = null;
+} else if (err.code === 11000) {
     statusCode = 409;
     code = 'DUPLICATE_KEY';
     const duplicateField = Object.keys(err.keyValue || {})[0] || 'field';

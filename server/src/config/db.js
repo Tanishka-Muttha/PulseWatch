@@ -7,7 +7,14 @@ async function connectDB(mongoUri) {
     throw new Error('MONGO_URI is not set in environment variables');
   }
 
-  await mongoose.connect(mongoUri);
+  await mongoose.connect(mongoUri, {
+  serverSelectionTimeoutMS: 5000,
+  connectTimeoutMS: 5000,
+  socketTimeoutMS: 10000,
+  waitQueueTimeoutMS: 5000,
+  maxPoolSize: 10,
+  bufferCommands: false
+});
   return mongoose.connection;
 }
 
