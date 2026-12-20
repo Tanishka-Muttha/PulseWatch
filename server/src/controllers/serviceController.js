@@ -1,5 +1,6 @@
 const asyncHandler = require('../utils/asyncHandler');
 const serviceService = require('../services/serviceService');
+const statsService = require('../services/statsService');
 
 // Handles POST /api/services to create a new monitored service.
 // Returns the created service document with HTTP 201.
@@ -67,11 +68,23 @@ const toggleService = asyncHandler(async function toggleServiceHandler(req, res)
   });
 });
 
+// Handles GET /api/services/:id/checks to return check history and uptime for a range.
+// Supports 1h, 6h, 24h (default), and 7d ranges with time bucketing for charts.
+const getServiceChecks = asyncHandler(async function getServiceChecksHandler(req, res) {
+  const result = await statsService.getServiceChecks(req.params.id, req.query.range);
+
+  res.status(200).json({
+    success: true,
+    data: result
+  });
+});
+
 module.exports = {
   createService,
   listServices,
   getServiceById,
   updateService,
   deleteService,
-  toggleService
+  toggleService,
+  getServiceChecks
 };

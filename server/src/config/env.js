@@ -12,7 +12,8 @@ function getEnvConfig() {
     mongoUri: process.env.MONGO_URI || '',
     jwtSecret: process.env.JWT_SECRET || '',
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-    clientUrl: process.env.CLIENT_URL || 'http://localhost:5173'
+    clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+    pingIntervalMinutes: process.env.PING_INTERVAL_MINUTES || 1
   };
 }
 

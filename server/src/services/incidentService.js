@@ -239,11 +239,95 @@ async function addIncidentComment(incidentId, payload, currentUser) {
   ]);
 }
 
+// Creates an automatic incident if consecutiveFailures >= 3
+// and no unresolved auto incident already exists for the service.
+// Assigns to the service owner, uses the service severity,
+// sets type to 'auto' and createdBy to null.
+// Adds a system-generated timeline entry.
+async function openIncidentIfNeeded(service, result) {
+  if (service.consecutiveFailures < 3) {
+    return null;
+  }
+
+  const existingAutoIncident = await Incident.findOne({
+    service: service._id,
+    type: 'auto',
+    status: { $in: ['open', 'investigating'] }
+  });
+
+  if (existingAutoIncident) {
+    return existingAutoIncident;
+  }
+
+  const incident = await Incident.create({
+    title: `Auto incident: ${service.name} has been down for ${service.consecutiveFailures} checks`,
+    description: 'Automatically created incident when consecutive failures reached 3.',
+    service: service._id,
+    severity: service.severity,
+    status: 'open',
+    type: 'auto',
+    assignedTo: service.owner,
+    createdBy: null,
+    resolvedAt: null,
+    timeline: [
+      {
+        action: 'auto_created',
+        message: 'Automatic incident created due to consecutive failures reaching 3.',
+        performedBy: null
+      }
+    ]
+  });
+
+  return incident.populate([
+    { path: 'service', select: 'name url status' },
+    { path: 'assignedTo', select: 'name role' },
+    { path: 'timeline.performedBy', select: 'name role' }
+  ]);
+}
+
+// Automatically resolves unresolved auto incidents when the service recovers
+// (result.isUp is true). Sets resolvedAt and appends a timeline entry.
+// Never resolves manually created incidents (type !== 'auto').
+async function resolveIfRecovered(service, result) {
+  if (!result.isUp) {
+    return null;
+  }
+
+  const autoIncident = await Incident.findOne({
+    service: service._id,
+    type: 'auto',
+    status: { $in: ['open', 'investigating'] }
+  });
+
+  if (!autoIncident) {
+    return null;
+  }
+
+  autoIncident.status = 'resolved';
+  autoIncident.resolvedAt = new Date();
+
+  autoIncident.timeline.push({
+    action: 'auto_resolved',
+    message: 'Automatic incident resolved because service came back online.',
+    performedBy: null
+  });
+
+  await autoIncident.save();
+
+  return autoIncident.populate([
+    { path: 'service', select: 'name url status' },
+    { path: 'assignedTo', select: 'name role' },
+    { path: 'timeline.performedBy', select: 'name role' }
+  ]);
+}
+
 module.exports = {
   createManualIncident,
   listIncidents,
   getIncidentById,
   updateIncidentStatus,
   assignIncident,
-  addIncidentComment
+  addIncidentComment,
+  openIncidentIfNeeded,
+  resolveIfRecovered
 };

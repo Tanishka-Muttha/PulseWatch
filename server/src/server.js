@@ -1,6 +1,7 @@
 const app = require('./app');
 const { getEnvConfig } = require('./config/env');
 const { connectDB } = require('./config/db');
+const { startMonitorJob } = require('./jobs/monitorJob');
 
 // Connects to MongoDB and starts the Express HTTP server.
 // Exits with a non-zero code if database connection fails on startup.
@@ -13,6 +14,7 @@ async function startServer() {
 
   await connectDB(mongoUri);
   console.log('Connected to MongoDB');
+  startMonitorJob();
 
   app.listen(port, function onServerListen() {
     console.log(`PulseWatch server running on port ${port}`);

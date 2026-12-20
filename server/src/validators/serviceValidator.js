@@ -58,7 +58,14 @@ const updateServiceSchema = Joi.object({
   'object.min': 'At least one valid field must be provided for update'
 });
 
+const serviceChecksQuerySchema = Joi.object({
+  range: Joi.string().valid('1h', '6h', '24h', '7d').default('24h').messages({
+    'any.only': 'Range must be one of 1h, 6h, 24h, 7d'
+  })
+});
+
 module.exports = {
   createServiceSchema,
-  updateServiceSchema
+  updateServiceSchema,
+  serviceChecksQuerySchema
 };
