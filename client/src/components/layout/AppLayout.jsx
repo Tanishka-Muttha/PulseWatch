@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -55,9 +55,9 @@ export function AppLayout() {
 
   // Updates the last refreshed timestamp when a page completes background polling.
   // Keeps the header timestamp accurate during automatic 30-second refreshes.
-  function markRefreshed() {
-    setLastRefreshed(new Date());
-  }
+  const markRefreshed = useCallback(function () {
+  setLastRefreshed(new Date());
+}, []);
 
   function handleLogoutClick() {
     logout();
