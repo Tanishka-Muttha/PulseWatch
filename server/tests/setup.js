@@ -12,12 +12,20 @@ async function connectTestDB() {
 
   mongoServer = await MongoMemoryServer.create();
   const uri = mongoServer.getUri();
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, {
+  serverSelectionTimeoutMS: 5000,
+  connectTimeoutMS: 5000,
+  bufferCommands: false,
+  runtimeAdapters: { os: require('os') }
+});
 }
 
 // Clears all documents from every collection between test cases.
 // Keeps each test independent without restarting the in-memory database.
 async function clearTestDB() {
+  if (mongoose.connection.readyState !== 1) {
+  return;
+}
   const collections = mongoose.connection.collections;
   const names = Object.keys(collections);
 
