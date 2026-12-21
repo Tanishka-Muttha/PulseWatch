@@ -32,7 +32,10 @@ export function ServicesPage() {
   const [deletingService, setDeletingService] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [togglingId, setTogglingId] = useState('');
+  const [isDemoToggling, setIsDemoToggling] = useState(false);
 
+const demoEnabled = import.meta.env.DEV ||
+  import.meta.env.VITE_ENABLE_DEMO_MODE === 'true';
   // Loads all services and user dropdown options for admin forms.
   // Updates the header refresh timestamp once data is loaded.
   const loadServicesData = useCallback(async function fetchServices() {
@@ -109,6 +112,29 @@ export function ServicesPage() {
       setIsDeleting(false);
     }
   }
+    // Switches the demo endpoint between healthy and down.
+  // Shows the result and prevents repeated clicks.
+  async function handleDemoOutage() {
+    setIsDemoToggling(true);
+
+    try {
+      const result = await servicesApi.toggleDemoOutage();
+
+      showToast(
+        result.simulatedDowntime
+          ? 'Simulated outage started (HTTP 503)'
+          : 'Demo service restored (HTTP 200)',
+        'success'
+      );
+    } catch (err) {
+      showToast(
+        getErrorMessage(err, 'Demo toggle failed'),
+        'error'
+      );
+    } finally {
+      setIsDemoToggling(false);
+    }
+  }
 
   const filteredServices = services.filter((svc) => {
     const query = searchQuery.trim().toLowerCase();
@@ -152,6 +178,31 @@ export function ServicesPage() {
           </button>
         )}
       </div>
+
+            {isAdmin && demoEnabled && (
+        <div className="card" style={{ marginBottom: '16px' }}>
+          <div className="page-header-row">
+            <div>
+              <h3>Incident Simulation</h3>
+              <p className="text-muted">
+                Simulate an outage on the demo endpoint
+                to test automatic incident detection and recovery.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={isDemoToggling}
+              onClick={handleDemoOutage}
+            >
+              {isDemoToggling
+                ? 'Please wait...'
+                : 'Toggle Demo Outage'}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="filters-bar">
         <div className="search-input-wrap">

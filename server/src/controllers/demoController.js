@@ -2,15 +2,16 @@ const { getEnvConfig } = require('../config/env');
 
 let simulatedDowntime = false;
 
-// Handles GET /api/demo/flaky to simulate a healthy or failing endpoint for evaluation.
-// Returns HTTP 200 when healthy and HTTP 503 when simulated downtime is enabled.
+// Simulates a healthy or failing demo endpoint.
+// Returns HTTP 200 when healthy and 503 during downtime.
 function getFlakyDemo(req, res) {
-  const { nodeEnv } = getEnvConfig();
-  if (nodeEnv === 'production') {
+  const { demoEnabled } = getEnvConfig();
+
+  if (!demoEnabled) {
     return res.status(404).json({
       success: false,
       error: {
-        message: 'Demo endpoint is disabled in production',
+        message: 'Demo endpoint is disabled',
         code: 'NOT_FOUND'
       }
     });
@@ -35,15 +36,16 @@ function getFlakyDemo(req, res) {
   });
 }
 
-// Handles POST /api/demo/flaky/toggle to switch simulated downtime on or off.
-// Restricted to admins and disabled in production environments.
+// Switches simulated downtime on or off.
+// Allows only admins when demo mode is enabled.
 function toggleFlakyDemo(req, res) {
-  const { nodeEnv } = getEnvConfig();
-  if (nodeEnv === 'production') {
+  const { demoEnabled } = getEnvConfig();
+
+  if (!demoEnabled) {
     return res.status(404).json({
       success: false,
       error: {
-        message: 'Demo endpoint is disabled in production',
+        message: 'Demo endpoint is disabled',
         code: 'NOT_FOUND'
       }
     });

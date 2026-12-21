@@ -72,9 +72,9 @@ app.use('/api', function (req, res, next) {
   app.use('/api/incidents', incidentRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/stats', statsRoutes);
-  if (getEnvConfig().nodeEnv !== 'production') {
-    app.use('/api/demo', demoRoutes);
-  }
+  if (getEnvConfig().demoEnabled) {
+  app.use('/api/demo', demoRoutes);
+}
 
   app.use(notFoundHandler);
   app.use(errorHandler);

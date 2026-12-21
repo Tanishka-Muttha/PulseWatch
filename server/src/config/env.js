@@ -13,7 +13,9 @@ function getEnvConfig() {
     jwtSecret: process.env.JWT_SECRET || '',
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
     clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
-    pingIntervalMinutes: process.env.PING_INTERVAL_MINUTES || 1
+    pingIntervalMinutes: process.env.PING_INTERVAL_MINUTES || 1,
+demoEnabled: process.env.NODE_ENV !== 'production' ||
+  process.env.ENABLE_DEMO_MODE === 'true'
   };
 }
 

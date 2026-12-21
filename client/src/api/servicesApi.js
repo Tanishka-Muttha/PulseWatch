@@ -50,3 +50,10 @@ export async function getServiceChecks(id, range = '24h') {
   });
   return response.data.data;
 }
+
+// Toggles simulated downtime on the demo endpoint.
+// Allows admins to test automatic incident management.
+export async function toggleDemoOutage() {
+  const response = await apiClient.post('/demo/flaky/toggle');
+  return response.data.data;
+}

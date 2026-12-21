@@ -91,7 +91,7 @@ export function ServiceDetailsPage() {
 
   const checks = checksData?.checks || [];
   const stripSegments = checks.slice(-40);
-  const recentLogs = [...checks].reverse().slice(0, 25);
+  const recentLogs = checksData?.recentChecks || [];
 
   return (
     <div>
@@ -135,7 +135,7 @@ export function ServiceDetailsPage() {
             </div>
           </div>
           <div>
-            <div className="text-muted" style={{ fontSize: '12px' }}>Avg Response ({range}) / Failures</div>
+            <div className="text-muted" style={{ fontSize: '12px' }}>Avg Response ({range}) /  Consecutive Failures</div>
             <div className="mono" style={{ fontWeight: 600, marginTop: '2px' }}>
               {checksData?.averageResponseTimeMs !== null && checksData?.averageResponseTimeMs !== undefined
                 ? `${checksData.averageResponseTimeMs} ms`

@@ -230,12 +230,15 @@ function bucketCheckResults(checks, bucketMinutes) {
       });
     }
 
-    const bucket = buckets.get(bucketKey);
+     const bucket = buckets.get(bucketKey);
     bucket.totalResponseTime += check.responseTime;
     bucket.count += 1;
-    bucket.statusCode = check.statusCode;
+
     if (!check.isUp) {
       bucket.isUp = false;
+      bucket.statusCode = check.statusCode;
+    } else if (bucket.isUp) {
+      bucket.statusCode = check.statusCode;
     }
   }
 
@@ -294,7 +297,15 @@ async function getServiceChecks(serviceId, range = '24h') {
   const averageResponseTimeMs =
     totalChecks > 0 ? roundTwoDecimals(totalResponseTime / totalChecks) : null;
 
-  const checks = bucketCheckResults(rawChecks, rangeSettings.bucketMinutes);
+   const checks = bucketCheckResults(
+    rawChecks, rangeSettings.bucketMinutes
+  );
+
+  // Returns the latest 25 individual checks.
+  // Keeps check history separate from chart averages.
+  const recentChecks = bucketCheckResults(
+    rawChecks.slice(-25), 0
+  ).reverse();
 
   return {
     service: {
@@ -308,7 +319,8 @@ async function getServiceChecks(serviceId, range = '24h') {
     totalChecks,
     uptimePercentage,
     averageResponseTimeMs,
-    checks
+    checks,
+    recentChecks
   };
 }
 
