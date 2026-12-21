@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal } from '../common/Modal';
 import { getErrorMessage } from '../../utils/formatters';
 
@@ -22,11 +22,23 @@ export function ServiceFormModal({
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+    const formInitialized = useRef(false);
+
+  // Initializes form fields once whenever the modal opens.
+  // Prevents background refresh from resetting user input.
   useEffect(function syncFormFields() {
     if (!isOpen) {
+      formInitialized.current = false;
       return;
     }
+
+    if (formInitialized.current) {
+      return;
+    }
+
+    formInitialized.current = true;
     setErrorMessage('');
+
     if (initialService) {
       setName(initialService.name || '');
       setUrl(initialService.url || '');
@@ -39,7 +51,6 @@ export function ServiceFormModal({
       setOwner(users[0]?.id || '');
     }
   }, [isOpen, initialService, users]);
-
   // Validates service fields and forwards the payload to the parent submit handler.
   // Displays backend validation errors inside the modal without losing user input.
   async function handleSubmit(event) {
